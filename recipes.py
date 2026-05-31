@@ -58,3 +58,15 @@ class Recipe:
         ingredients_str = "\n".join(str(i) for i in self.ingredients)
         return f"Название блюда: {self.title}\n{ingredients_str}"
         
+class DietaryRecipe(Recipe):
+    def __init__(self, title, diet_type, ingredients=None):
+        super().__init__(title, ingredients)
+        self.diet_type = diet_type
+
+    def scale(self, ratio):
+        scaled_recipe = super().scale(ratio)
+        return DietaryRecipe(scaled_recipe.title, self.diet_type, scaled_recipe.ingredients)
+
+    def __str__(self):
+        parent_str = super().__str__()
+        return f"[{self.diet_type}] {parent_str}"
