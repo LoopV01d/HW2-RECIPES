@@ -70,3 +70,34 @@ class DietaryRecipe(Recipe):
     def __str__(self):
         parent_str = super().__str__()
         return f"[{self.diet_type}] {parent_str}"
+
+class ShoppingList:
+    def __init__(self):
+        self._items = []
+
+    def add_recipe(self, recipe, portions):
+        if portions <= 0:
+            raise ValueError("Количество порций должно быть положительным числом")
+        scaled = recipe.scale(portions)
+        for ingredient in scaled.ingredients:
+            self._items.append((ingredient, recipe.title))
+
+    def remove_recipe(self, title):
+        self._items = [item for item in self._items if item[1] != title]
+
+    def get_list(self):
+        totals = {}
+        for ingredient, _ in self._items:
+            key = (ingredient.name, ingredient.unit)
+            if key in totals:
+                totals[key] += ingredient.quantity
+            else:
+                totals[key] = ingredient.quantity
+        
+        result = [Ingredient(name, quantity, unit) for (name, unit), quantity in totals.items()]
+        return sorted(result, key=lambda x: x.name)
+
+    def __add__(self, other):
+        shopping_list = ShoppingList()
+        shopping_list._items = self._items + other._items
+        return shopping_list
